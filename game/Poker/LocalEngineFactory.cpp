@@ -6,6 +6,7 @@
 #include <Poker/LocalBero.h>
 #include <GameRules/LocalPlayer.h>
 #include <Poker/PokerLocalPlayer.h>
+#include <Poker/DeepCfrPlayer.h>
 #include <CardEvaluator/CardEvaluator.h>
 #include <Poker/RandomBotPlayer.h>
 #include <Poker/PokerThBotPlayer.h>
@@ -37,6 +38,14 @@ std::shared_ptr<PlayerInterface> LocalEngineFactory::createPlayer(class ConfigFi
 {
 	if (type == PLAYER_TYPE_COMPUTER) {
 		int backend = c ? c->readConfigInt("AI_BACKEND") : 0;
+		if (backend == AI_BACKEND_DEEPCFR) {
+			// DeepCFR seat: only when the application installed a verified decider
+			// for this seat. Other seats keep the PokerTh baseline below.
+			DeepCfrDeciderFactory deciderFactory = GetDeepCfrDeciderFactory();
+			std::shared_ptr<DeepCfrDecider> decider = deciderFactory ? deciderFactory(id) : nullptr;
+			if (decider)
+				return std::make_shared<DeepCfrPlayer>(c, id, uniqueId, name, avatar, sC, aS, sotS, mB, decider);
+		}
 		if (sotS) { // Primary agent under test
 			if (backend == 0) // AI_BACKEND_POKERTH
 				return std::make_shared<PokerThBotPlayer>(c, id, uniqueId, name, avatar, sC, aS, sotS, mB);

@@ -75,6 +75,22 @@ public:
 	virtual PlayerListIterator getActivePlayerIt(unsigned id) const = 0;
 	virtual PlayerListIterator getRunningPlayerIt(unsigned id) const = 0;
 
+	// Public betting record: one entry per PlayerInterface::setMyAction call
+	// (blinds included), in table order. Computer players that virtualize the
+	// table read it to rebuild the action sequence. Hands that do not keep a
+	// log return an empty one, so other games are unaffected.
+	struct SeatActionRecord {
+		int seat = -1;
+		int round = 0;                 // TexasRound index when the action was recorded
+		PlayerAction action = PLAYER_ACTION_NONE;
+		int streetSet = 0;             // the seat's street total after the action
+	};
+	virtual void recordSeatAction(const SeatActionRecord&) {}
+	virtual const Vector<SeatActionRecord>& getSeatActionLog() const
+	{ static const Vector<SeatActionRecord> empty; return empty; }
+	// Distinct per dealt hand (0 when the hand does not track one).
+	virtual unsigned getHandSerial() const { return 0; }
+
 protected:
 	friend class Game;
 };

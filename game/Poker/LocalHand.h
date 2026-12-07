@@ -100,7 +100,15 @@ protected:
 	virtual PlayerListIterator getActivePlayerIt(unsigned id) const override;
 	virtual PlayerListIterator getRunningPlayerIt(unsigned id) const override;
 
+public:
+	virtual void recordSeatAction(const SeatActionRecord& rec) override;
+	virtual const Vector<SeatActionRecord>& getSeatActionLog() const override { return seatActionLog; }
+	virtual unsigned getHandSerial() const override { return handSerial; }
+
 private:
+	Vector<SeatActionRecord> seatActionLog;
+	unsigned handSerial = 0;
+
 	std::shared_ptr<BeroInterface> getBeRo(TexasRound state) const {
 		int q = myBeRo.Find((int)state);
 		return q >= 0 ? myBeRo[q] : nullptr;

@@ -212,7 +212,9 @@ private:
 #define NTF_NET_JOIN_NO_SPECTATORS		221
 
 enum AiBackend {
-	AI_BACKEND_POKERTH = 0
+	AI_BACKEND_POKERTH = 0,
+	AI_BACKEND_RANDOM = 3,
+	AI_BACKEND_DEEPCFR = 4 // DeepCfrPlayer seats (needs an installed DeepCfrDecider factory)
 };
 
 enum ServerMode {

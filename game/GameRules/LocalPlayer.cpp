@@ -55,6 +55,12 @@ void LocalPlayer::setMyAction(PlayerAction theValue, bool human)
 {
 	if (!currentHand) return;
 	myAction = theValue;
+	HandInterface::SeatActionRecord rec;
+	rec.seat = myID;
+	rec.round = (int)currentHand->getCurrentRound();
+	rec.action = theValue;
+	rec.streetSet = mySet;
+	currentHand->recordSeatAction(rec);
 	currentHand->getGuiInterface()->refreshAction(myID, (int)myAction);
 }
 

@@ -5,6 +5,7 @@
 #include <iostream>
 #include <EditorCommon/Tools.h>
 #include <Poker/CardsValue.h>
+#include <CardEvaluator/CardEvaluator.h>
 #include <GameRules/EngineFactory.h>
 #include <GameRules/GuiInterface.h>
 #include <GameRules/EngineLog.h>
@@ -30,9 +31,12 @@ static const PokerPlayerInterface* GetPokerPlayer_Hand(const PlayerInterface* pl
 
 }
 
+static unsigned LocalHandSerialCounter = 0;
+
 LocalHand::LocalHand(std::shared_ptr<EngineFactory> f, GuiInterface *g, std::shared_ptr<BoardInterface> b, EngineLog *l, PlayerList sl, PlayerList apl, PlayerList rpl, int id, int sP, unsigned dP, int sB, int sC, int seed, GameType gt)
 	: myFactory(f), myGui(g), myBoard(b), myLog(l), seatsList(sl), activePlayerList(apl), runningPlayerList(rpl), myID(id), startQuantityPlayers(sP), dealerPosition(dP), smallBlindPosition(dP), bigBlindPosition(dP), currentRound(GAME_STATE_PREFLOP), roundBeforePostRiver(GAME_STATE_PREFLOP), smallBlind(sB), startCash(sC), previousPlayerID(-1), lastActionPlayerID(0), allInCondition(false), cardsShown(false), my_game_type(gt)
 {
+	handSerial = ++LocalHandSerialCounter;
 	hearts_switching = false;
 	for (int i = 0; i < MAX_NUMBER_OF_PLAYERS; i++) hearts_scores[i] = 0;
 	for (int i = 0; i < (int)activePlayerList->size(); i++) {
@@ -421,6 +425,14 @@ void LocalHand::setLastActionPlayerID(unsigned theValue) { lastActionPlayerID = 
 
 bool LocalHand::isVerbose() const {
 	return m_game ? m_game->isVerbose() : false;
+}
+
+void LocalHand::recordSeatAction(const SeatActionRecord& rec)
+{
+	// Blinds and betting actions only; NONE and card-passing markers are not part of the betting record.
+	if (rec.action == PLAYER_ACTION_NONE || rec.action == PLAYER_ACTION_PASS_CARDS || rec.action == PLAYER_ACTION_PLAY_CARD)
+		return;
+	seatActionLog.Add(rec);
 }
 
 END_UPP_NAMESPACE

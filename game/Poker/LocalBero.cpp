@@ -240,6 +240,10 @@ void LocalBero::nextPlayer()
 	auto round_complete = [&]() -> bool {
 		const int highest = highestSet;
 		for (auto& p : *rpl) {
+			// An all-in player with no chips left cannot match a bet it could not
+			// cover; holding the round open for it would stall the table forever.
+			if (p->getMyCash() == 0 && p->getMyAction() != PLAYER_ACTION_FOLD)
+				continue;
 			if (p->getMySet() != highest)
 				return false;
 			PlayerAction a = p->getMyAction();
@@ -258,6 +262,16 @@ void LocalBero::nextPlayer()
 	if (currentPlayerIt == rpl->end()) {
 		currentPlayersTurnId = (*rpl->begin())->getMyUniqueID();
 		currentPlayerIt = rpl->begin();
+	}
+
+	// A player with no chips left (all-in, called short, or blind all-in) has no decision to make.
+	for (size_t skipped = 0; skipped < rpl->size(); ++skipped) {
+		auto& cp = *currentPlayerIt;
+		if (!(cp->getMyCash() == 0 && cp->getMyAction() != PLAYER_ACTION_FOLD))
+			break;
+		++currentPlayerIt;
+		if (currentPlayerIt == rpl->end())
+			currentPlayerIt = rpl->begin();
 	}
 
 	// Human turn is input-driven: keep turn id on human until action is actually set.
