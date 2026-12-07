@@ -1,0 +1,15 @@
+description "Binds the legacy-engine DeepCfrPlayer to a hash-verified arch1 DeepCFR policy\377";
+
+uses
+	Core,
+	PokerEngine,
+	LlmPlayer,
+	DeepCfrAgent,
+	Poker;
+
+file
+	DeepCfrLegacyBridge.h,
+	DeepCfrLegacyBridge.cpp;
+
+mainconfig
+	"" = "CONSOLE";
