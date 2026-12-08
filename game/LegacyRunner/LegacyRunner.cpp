@@ -14,7 +14,7 @@
 #include <EditorCommon/ConfigFile.h>
 #include "PokerConfig.h"
 #include <ByteVM/ByteVM.h>
-#include <EditorCommon/EditorCommon.h>
+#include <EditorCommon/ProjectPaths.h>
 
 constexpr int LOCAL_GAME_DEFAULT_NUM_PLAYERS = 10;
 constexpr int LOCAL_GAME_DEFAULT_START_CASH = 2000;

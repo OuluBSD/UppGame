@@ -3,7 +3,6 @@
 
 #include <Core/Core.h>
 #include <Draw/Draw.h>
-#include <EditorCommon/EditorCommon.h>
 
 #include <GameRules/EngineDefs.h>
 #include <GameRules/GameDefs.h>

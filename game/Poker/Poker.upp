@@ -3,8 +3,13 @@ description "Poker-specific card game logic and bots\377";
 uses
 	Core,
 	EditorCommon,
+	Painter,
 	GameRules,
 	CardEvaluator;
+
+// ActionExecutor sends X11 XTest events; this was previously provided through EditorCommon.
+library(LINUX | BSD) Xtst;
+pkg_config(LINUX | BSD) "xtst";
 
 file
 	Poker.h,
