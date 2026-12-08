@@ -78,6 +78,17 @@ Game::~Game() {}
 std::shared_ptr<HandInterface> Game::getCurrentHand() { return currentHand; }
 const std::shared_ptr<HandInterface> Game::getCurrentHand() const { return currentHand; }
 
+// Players keep a raw pointer to the hand they play in (LocalPlayer::currentHand).
+// Detach them before the hand object is destroyed; otherwise the next initHand()
+// calls setMyAction() on a dangling pointer (issue 3, GUI-hosted script crash).
+static void DetachPlayersFromHand(const PlayerList& seats)
+{
+	if (!seats)
+		return;
+	for (auto& player : *seats)
+		player->setHand(nullptr);
+}
+
 void Game::initHand()
 {
 	currentHandID++;
@@ -99,6 +110,7 @@ void Game::initHand()
 	}
 	if (activePlayerList->size() <= 1) {
 		m_gameOver = true;
+		DetachPlayersFromHand(seatsList);
 		currentHand = nullptr;
 		return;
 	}
@@ -106,6 +118,7 @@ void Game::initHand()
 	runningPlayerList->clear();
 	*runningPlayerList = *activePlayerList;
 	int seed = (m_baseSeed >= 0) ? (m_baseSeed + currentHandID) : -1;
+	DetachPlayersFromHand(seatsList);
 	currentHand = myFactory->createHand(myFactory, myGui, currentBoard, myLog, seatsList, activePlayerList, runningPlayerList, currentHandID, startQuantityPlayers, dealerPosition, currentSmallBlind, startCash, seed, my_game_type);
 	if (currentHand) {
 		LocalHand* lh = dynamic_cast<LocalHand*>(currentHand.get());
@@ -219,6 +232,7 @@ void Game::RemovePlayer(unsigned uniqueId) {
 }
 
 void Game::resetHand() {
+	DetachPlayersFromHand(seatsList);
 	currentHand = nullptr;
 }
 
