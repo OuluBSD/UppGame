@@ -6,7 +6,7 @@ static String s_profile_name = "texas-holdem-classic";
 
 // Legacy hardcoded-profile approach: this is a manual, per-profile coordinate
 // transcription (e.g. the "ps-6p" numbers below were hand-copied and scaled
-// from game/TexasHoldem/GameTable_PS_6p.form's Player0 rect), superseded, for
+// from PokerApp uppsrc/PokerApp/GameTable_PS_6p.form's Player0 rect), superseded, for
 // VisualStateModel/layout-model purposes, by parsing the platform's actual
 // `.form` file (see MILESTONE_04_layout_model_ps6p.md and task
 // 0112_m04_form_driven_layout_element_model.md in the Manager repo, plus
