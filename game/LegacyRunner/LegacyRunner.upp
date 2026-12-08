@@ -1,0 +1,19 @@
+description "Headless scripted runner for the legacy engine: local-game-script, DeepCFR seat install, script VM\377";
+
+uses
+	Core,
+	ByteVM,
+	EditorCommon,
+	GameRules,
+	Poker,
+	TexasHoldemProviderCatalog,
+	DeepCfrLegacyBridge;
+
+file
+	LegacyRunner.h,
+	LegacyRunner.cpp,
+	TexasHoldemLocalGame.h,
+	TexasHoldemLocalGame.cpp;
+
+mainconfig
+	"" = "";

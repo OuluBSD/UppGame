@@ -1,0 +1,13 @@
+description "Console entry for the headless legacy scripted runner (no GUI, no display)\377";
+
+uses
+	Core,
+	EditorCommon,
+	GameRules,
+	LegacyRunner;
+
+file
+	Main.cpp;
+
+mainconfig
+	"" = "CONSOLE";
