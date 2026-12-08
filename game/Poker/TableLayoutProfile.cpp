@@ -60,7 +60,10 @@ static LayoutBaseCoords GetCoords() {
 			c.player_b[i] = pb[i];
 		}
 	}
-	else if (p == "texas-holdem-legacy-pokertable" || p == "legacy-pokertable") {
+	// texas-holdem-classic had no block and used the placeholder defaults (20x32 board at
+	// (700,510)), so the Original/Classic tables drew their board under the bottom seats.
+	// It uses the same 10-seat ring as the legacy PokerTable geometry.
+	else if (p == "texas-holdem-legacy-pokertable" || p == "legacy-pokertable" || p == "texas-holdem-classic") {
 		// Matches original PokerTable fixed 10-seat ring geometry (scaled to 1920x1080 base space).
 		c.table_l = 0; c.table_t = 0; c.table_r = 1920; c.table_b = 1080;
 		c.pot_l = 458; c.pot_t = 310; c.pot_r = 712; c.pot_b = 377;
