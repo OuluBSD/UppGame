@@ -20,7 +20,8 @@ public:
 	virtual void setMyCards(int* cards) override;
 	virtual void getMyCards(int* cards) const override;
 
-	virtual int getPot() const override { return pot; }
+	// Live hand pot: banked pot plus this street's commitments (see LocalBoard.cpp).
+	virtual int getPot() const override;
 	virtual const int* getMyCards() const override { return myCards; }
 	virtual int getSets() const override { return sets; }
 

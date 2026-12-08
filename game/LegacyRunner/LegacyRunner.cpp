@@ -365,6 +365,26 @@ public:
 
 }
 
+// Scripted assertion: the pot a board reports must equal the chips committed in
+// the hand (sum of roundStart - cash over the seats). Skipped before a hand exists
+// and once winners are set: payouts move chips back to cash while the pot still
+// holds the whole amount.
+static bool PotMatchesCommitments(const std::shared_ptr<Game>& game, int& expected, int& actual)
+{
+	std::shared_ptr<HandInterface> hand = game->getCurrentHand();
+	if (!hand)
+		return true;
+	std::shared_ptr<BoardInterface> board = hand->getBoard();
+	PlayerList seats = hand->getSeatsList();
+	if (!board || !seats || !board->getWinners().IsEmpty())
+		return true;
+	expected = 0;
+	for (auto& p : *seats)
+		expected += p->getMyRoundStartCash() - p->getMyCash();
+	actual = board->getPot();
+	return expected == actual;
+}
+
 int RunLocalGameScripted(const LegacyScriptOptions& o, class ConfigFile& config, EngineLog& engineLog, LegacyRunnerHost* host)
 {
 	const int numPlayers = o.num_players;
@@ -478,6 +498,7 @@ int RunLocalGameScripted(const LegacyScriptOptions& o, class ConfigFile& config,
 
 	const bool unlimited_ticks = max_ticks < 0;
 	int tick = 0;
+	bool pot_violation = false;
 	auto run_tick = [&]() -> bool {
 		if (script_from_file) {
 			Time now_mtime = FileGetTime(active_script_path);
@@ -502,6 +523,15 @@ int RunLocalGameScripted(const LegacyScriptOptions& o, class ConfigFile& config,
 		if (script_controls_turns) {
 			if (!loop->Tick(ctx)) {
 				Cerr() << "error: loop script tick failed at tick " << tick << ": " << loop->GetError() << "\n";
+				return false;
+			}
+		}
+		{
+			int expected = 0, actual = 0;
+			if (!PotMatchesCommitments(game, expected, actual)) {
+				Cerr() << "error: pot invariant violated at tick " << tick << ": pot=" << actual
+				       << " committed=" << expected << "\n";
+				pot_violation = true;
 				return false;
 			}
 		}
@@ -540,7 +570,7 @@ int RunLocalGameScripted(const LegacyScriptOptions& o, class ConfigFile& config,
 			if (!unlimited_ticks && tick >= max(1, max_ticks))
 				break;
 			if (!run_tick())
-				return 4;
+				return pot_violation ? 5 : 4;
 			if (game->isGameOver() && unlimited_ticks)
 				break;
 		}
@@ -550,7 +580,7 @@ int RunLocalGameScripted(const LegacyScriptOptions& o, class ConfigFile& config,
 	else {
 		while (unlimited_ticks || tick < max(1, max_ticks)) {
 			if (!run_tick())
-				return 4;
+				return pot_violation ? 5 : 4;
 			if (game->isGameOver())
 				break;
 		}

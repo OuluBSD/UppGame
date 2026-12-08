@@ -58,11 +58,27 @@ void LocalBoard::collectSets()
 
 void LocalBoard::collectPot()
 {
+	// `sets` was last computed at hand start (blinds only); recompute this street's
+	// commitments before banking them, or the street's bets are lost from the pot.
+	collectSets();
 	pot += sets;
 	sets = 0;
 	if (seatsList) {
 		for (auto& player : *seatsList) player->setMySetNull();
 	}
+}
+
+int LocalBoard::getPot() const
+{
+	// `pot` only holds chips banked by collectPot() at the end of each street;
+	// the current street's bets stay on the players (mySet) until then. Include
+	// them so the displayed total matches the chips committed in the hand.
+	int total = pot;
+	if (seatsList) {
+		for (auto& player : *seatsList)
+			total += player->getMySet();
+	}
+	return total;
 }
 
 void LocalBoard::distributePot(unsigned dealerPosition)
