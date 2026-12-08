@@ -110,8 +110,8 @@ static PyValue builtin_get_round(const Vector<PyValue>&, void*) {
 }
 
 static PyValue builtin_start_new_hand(const Vector<PyValue>&, void*) {
-	if (!g_loop_ctx || !g_loop_ctx->game)
-		return PyValue::None();
+	if (!g_loop_ctx || !g_loop_ctx->game || g_loop_ctx->game->isGameOver())
+		return PyValue::None(); // no hand after game over: keeps hand_id stable (issue 6)
 	try {
 		g_loop_ctx->game->initHand();
 		g_loop_ctx->game->startHand();
@@ -272,6 +272,8 @@ public:
 static String GetDefaultLoopScript() {
 	return
 		"def game_loop_tick():\n"
+		"    if is_game_over():\n"
+		"        return\n"
 		"    if not has_hand():\n"
 		"        start_new_hand()\n"
 		"        return\n"
@@ -572,8 +574,8 @@ int RunLocalGameScripted(const LegacyScriptOptions& o, class ConfigFile& config,
 				break;
 			if (!run_tick())
 				return pot_violation ? 5 : 4;
-			if (game->isGameOver() && unlimited_ticks)
-				break;
+			if (game->isGameOver())
+				break; // a finished game starts no more hands, whatever the tick limit
 		}
 		if (gui_host->IsOpen())
 			gui_host->Close();
