@@ -31,6 +31,11 @@ static String ResolveCardArtPath(const String& theme, const String& file_name)
 	return String();
 }
 
+String CardArtPath(const String& file_name, const String& theme)
+{
+	return ResolveCardArtPath(theme, file_name);
+}
+
 Image LoadCardArt(const String& file_name, Size target_size, const String& theme)
 {
 	static VectorMap<String, Image> cache;
