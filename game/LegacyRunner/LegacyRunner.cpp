@@ -12,6 +12,7 @@
 #include <GameRules/GuiInterface.h>
 #include <GameRules/EngineLog.h>
 #include <EditorCommon/ConfigFile.h>
+#include "PokerConfig.h"
 #include <ByteVM/ByteVM.h>
 #include <EditorCommon/EditorCommon.h>
 
@@ -662,6 +663,30 @@ int RunLocalGameScriptCli(const Vector<String>& args, class ConfigFile& config, 
 	}
 	if (!has_ticks && !headless)
 		max_ticks = -1; // GUI mode runs until window is closed by user.
+	// DeepCFR seats persisted in the config (New local game page) apply when the CLI
+	// gives no DeepCFR selection. CLI values override the stored ones, key by key.
+	if (!deepcfr_test_random && deepcfr_catalog.IsEmpty() && deepcfr_model.IsEmpty()) {
+		DeepCfrConfig stored = ReadDeepCfrConfig(config);
+		Vector<int> stored_seats;
+		for (int seat : stored.seats)
+			if (seat < num_players)
+				stored_seats.Add(seat);
+		if (!stored_seats.IsEmpty()) {
+			if (stored.model_path.IsEmpty()) {
+				Cerr() << "DeepCFR seats are set in the config but no model path is configured ("
+				       << PokerConfigFilePath() << ")\n";
+				return 2;
+			}
+			deepcfr_model = stored.model_path;
+			if (deepcfr_sha256.IsEmpty())
+				deepcfr_sha256 = stored.model_sha256;
+			if (deepcfr_seats.IsEmpty()) {
+				for (int i = 0; i < stored_seats.GetCount(); i++)
+					deepcfr_seats << (i ? "," : "") << stored_seats[i];
+			}
+			Cout() << "[deepcfr] model and seats from config " << PokerConfigFilePath() << "\n";
+		}
+	}
 	if (deepcfr_test_random && !deepcfr_model.IsEmpty()) {
 		Cerr() << "--deepcfr-test-random and --deepcfr-model are mutually exclusive\n";
 		return 2;

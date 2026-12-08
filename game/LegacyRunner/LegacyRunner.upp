@@ -12,6 +12,8 @@ uses
 file
 	LegacyRunner.h,
 	LegacyRunner.cpp,
+	PokerConfig.h,
+	PokerConfig.cpp,
 	TexasHoldemLocalGame.h,
 	TexasHoldemLocalGame.cpp;
 
