@@ -1,7 +1,7 @@
 #ifndef _CardGameServer_CardGameServer_h_
 #define _CardGameServer_CardGameServer_h_
 
-#include <Core/Game/Game.h>
+#include <Core/Ext/Game.h>
 
 using namespace Upp;
 

@@ -2,7 +2,7 @@ description "Reference Strategy Advisor Client for Card Games\377";
 
 uses
 	Core,
-	Core/Game;
+	Core/Ext;
 
 file
 	AGENTS.md,

@@ -1,6 +1,6 @@
 # CardGameServer
 
-Reference GTO & Heuristic Action Advisor Server using the `Core/Game` package.
+Reference GTO & Heuristic Action Advisor Server using the `Core/Ext` package (Game.h, CardGame*).
 
 ## Features
 

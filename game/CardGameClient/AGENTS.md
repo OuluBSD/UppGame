@@ -1,6 +1,6 @@
 # CardGameClient
 
-Reference Strategy Advisor Client application using `Core/Game` package.
+Reference Strategy Advisor Client application using `Core/Ext` package (Game.h, CardGame*).
 
 ## Features
 
