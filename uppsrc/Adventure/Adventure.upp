@@ -1,5 +1,6 @@
 uses
-	EscAnim;
+	EscAnim,
+	ByteVM;
 
 file
 	Copying,
@@ -36,7 +37,7 @@ file
 	Builtin.cpp;
 
 mainconfig
-	"Console" = "GUI",
-	"X11" = "GUI X11",
-	"X11 (Valgrind)" = "GUI X11 USEMALLOC";
+	"Console" = "GUI ESC_IR",
+	"X11" = "GUI X11 ESC_IR",
+	"X11 (Valgrind)" = "GUI X11 ESC_IR USEMALLOC";
 
