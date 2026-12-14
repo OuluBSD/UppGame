@@ -1,0 +1,10 @@
+description "Computer player for Hearts\377";
+
+uses
+	Core,
+	CardGame;
+
+file
+	HeartsAI.h,
+	HeartsAI.cpp;
+

@@ -3,6 +3,7 @@
 
 #include <CtrlLib/CtrlLib.h>
 #include <CardGame/CardGame.h>
+#include <HeartsAI/HeartsAI.h>
 #include <Form/Form.hpp>
 #include <CardRender/CardRender.h>
 

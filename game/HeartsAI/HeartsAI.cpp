@@ -1,4 +1,4 @@
-#include "CardGame.h"
+#include "HeartsAI.h"
 
 NAMESPACE_UPP
 

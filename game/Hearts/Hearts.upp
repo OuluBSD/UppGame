@@ -4,6 +4,7 @@ uses
 	CtrlLib,
 	Form,
 	CardGame,
+	HeartsAI,
 	CardRender,
 	plugin/png;
 

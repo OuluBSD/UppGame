@@ -1,0 +1,12 @@
+description "Unit tests for HeartsAI\377";
+
+uses
+	Core,
+	HeartsAI;
+
+file
+	HeartsAITest.cpp;
+
+mainconfig
+	"" = "";
+
