@@ -66,6 +66,7 @@ public:
 // installed model does not cover (that seat keeps the PokerTh baseline).
 using DeepCfrDeciderFactory = std::function<std::shared_ptr<DeepCfrDecider>(int seat)>;
 void SetDeepCfrDeciderFactory(DeepCfrDeciderFactory factory);
+void SetDeepCfrDecisionSampling(int mode, double temperature);
 DeepCfrDeciderFactory GetDeepCfrDeciderFactory();
 
 END_UPP_NAMESPACE

@@ -30,6 +30,20 @@ bool MakeVerifiedDeepCfrDeciderFactoryFromCatalog(const String& catalog_path, co
                                                   const Vector<int>& seats,
                                                   DeepCfrDeciderFactory& out, String& error);
 
+// SD-CFR trajectory-sampling ensemble (Steinberger et al., section 5.1): loads the
+// per-iteration advantage-net policies from checkpoint_dir
+// (model_v1_arch1_iterN_policy.bin for iteration_from..iteration_to), verifies
+// each like the single-file path (arch1, 16-output mask), and returns a factory
+// whose deciders re-sample one net per HAND with probability proportional to its
+// iteration number, then play that net's regret-matched strategy consistently
+// for the whole hand. The mixture equals CFR's linear average strategy exactly
+// in expectation - this restores the mixing that the single-net artifact
+// (regret matching over a saturated cumulative advantage) loses.
+bool MakeEnsembleTrajectorySamplingFactory(const String& checkpoint_dir,
+                                           int iteration_from, int iteration_to,
+                                           const Vector<int>& seats,
+                                           DeepCfrDeciderFactory& out, String& error);
+
 // TEST ONLY: deterministic pseudo-random policy probabilities (no model). It
 // exists to drive every legacy action branch (fold, check, call, all-in, each
 // raise bucket) through the real engine in scripted games; it is never a

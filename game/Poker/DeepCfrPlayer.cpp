@@ -14,11 +14,24 @@ DeepCfrDeciderFactory& DeciderFactoryRef()
 	static DeepCfrDeciderFactory factory;
 	return factory;
 }
+
+struct DecisionSamplingConfig { int mode = 0; double temperature = 1.0; };
+DecisionSamplingConfig& DecisionSamplingRef()
+{
+	static DecisionSamplingConfig cfg;
+	return cfg;
+}
 }
 
 void SetDeepCfrDeciderFactory(DeepCfrDeciderFactory factory)
 {
 	DeciderFactoryRef() = std::move(factory);
+}
+
+void SetDeepCfrDecisionSampling(int mode, double temperature)
+{
+	DecisionSamplingRef().mode = mode;
+	DecisionSamplingRef().temperature = temperature > 0.0 ? temperature : 1.0;
 }
 
 DeepCfrDeciderFactory GetDeepCfrDeciderFactory()
@@ -195,10 +208,37 @@ void DeepCfrPlayer::action()
 	int best = -1;
 	double bestP = -1.0;
 	if (usable) {
-		for (int i = 0; i < 16; ++i) {
-			double p = probs[i];
-			if (!legal[i] || p < 0.0) continue;
-			if (p > bestP) { bestP = p; best = i; }
+		if (DecisionSamplingRef().mode == 1) {
+			// CFR average strategies are mixed: sample from the legal-renormalized
+			// policy distribution (temperature-scaled) instead of collapsing to
+			// argmax, so hands play out with the model's full per-state mixing.
+			double mass = 0.0;
+			for (int i = 0; i < 16; ++i)
+				if (legal[i] && probs[i] > 0.0)
+					mass += std::pow(probs[i], 1.0 / DecisionSamplingRef().temperature);
+			if (mass > 0.0) {
+				double r = Randomf();
+				double acc = 0.0;
+				for (int i = 0; i < 16; ++i) {
+					if (!legal[i] || probs[i] <= 0.0) continue;
+					acc += std::pow(probs[i], 1.0 / DecisionSamplingRef().temperature) / mass;
+					if (r <= acc) { best = i; bestP = probs[i]; break; }
+				}
+				if (best < 0) { // numerical edge: take the legal argmax
+					for (int i = 0; i < 16; ++i) {
+						double p = probs[i];
+						if (!legal[i] || p < 0.0) continue;
+						if (p > bestP) { bestP = p; best = i; }
+					}
+				}
+			}
+		}
+		if (best < 0) {
+			for (int i = 0; i < 16; ++i) {
+				double p = probs[i];
+				if (!legal[i] || p < 0.0) continue;
+				if (p > bestP) { bestP = p; best = i; }
+			}
 		}
 	}
 	const bool fallback = best < 0;

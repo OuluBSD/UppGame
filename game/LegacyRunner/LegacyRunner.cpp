@@ -622,6 +622,11 @@ int RunLocalGameScriptCli(const Vector<String>& args, class ConfigFile& config, 
 	String deepcfr_model;
 	String deepcfr_sha256;
 	String deepcfr_seats;
+	String deepcfr_sampling;
+	String deepcfr_temperature;
+	String deepcfr_ensemble_dir;
+	int deepcfr_iteration_from = 1;
+	int deepcfr_iteration_to = 30;
 	String deepcfr_catalog;
 	String deepcfr_set;
 	bool deepcfr_test_random = false;
@@ -650,6 +655,11 @@ int RunLocalGameScriptCli(const Vector<String>& args, class ConfigFile& config, 
 		else if (a == "--deepcfr-model") deepcfr_model = need("--deepcfr-model");
 		else if (a == "--deepcfr-sha256") deepcfr_sha256 = need("--deepcfr-sha256");
 		else if (a == "--deepcfr-seats") deepcfr_seats = need("--deepcfr-seats");
+		else if (a == "--deepcfr-sampling") deepcfr_sampling = need("--deepcfr-sampling");
+		else if (a == "--deepcfr-temperature") deepcfr_temperature = need("--deepcfr-temperature");
+		else if (a == "--deepcfr-ensemble") deepcfr_ensemble_dir = need("--deepcfr-ensemble");
+		else if (a == "--deepcfr-iteration-from") deepcfr_iteration_from = ScanInt(need("--deepcfr-iteration-from"));
+		else if (a == "--deepcfr-iteration-to") deepcfr_iteration_to = ScanInt(need("--deepcfr-iteration-to"));
 		else if (a == "--deepcfr-catalog") deepcfr_catalog = need("--deepcfr-catalog");
 		else if (a == "--deepcfr-set") deepcfr_set = need("--deepcfr-set");
 		else if (a == "--deepcfr-test-random") deepcfr_test_random = true;
@@ -693,6 +703,14 @@ int RunLocalGameScriptCli(const Vector<String>& args, class ConfigFile& config, 
 		Cerr() << "--deepcfr-test-random and --deepcfr-model are mutually exclusive\n";
 		return 2;
 	}
+	if (!deepcfr_sampling.IsEmpty() && deepcfr_sampling != "sample" && deepcfr_sampling != "argmax") {
+		Cerr() << "the deepcfr sampling mode must be argmax or sample";
+		return 2;
+	}
+	if (!deepcfr_ensemble_dir.IsEmpty() && !deepcfr_model.IsEmpty()) {
+		Cerr() << "the deepcfr ensemble and model flags are mutually exclusive";
+		return 2;
+	}
 	if (!deepcfr_catalog.IsEmpty() && !deepcfr_model.IsEmpty()) {
 		Cerr() << "--deepcfr-catalog and --deepcfr-model are mutually exclusive\n";
 		return 2;
@@ -701,6 +719,8 @@ int RunLocalGameScriptCli(const Vector<String>& args, class ConfigFile& config, 
 		// TEST ONLY: exercises every legacy action branch with pseudo-random
 		// probabilities. This is not a DeepCFR policy.
 		SetDeepCfrDeciderFactory(MakeTestRandomDeciderFactory(seed < 0 ? 1u : (unsigned)seed));
+		if (deepcfr_sampling == "sample")
+			SetDeepCfrDecisionSampling(1, deepcfr_temperature.IsEmpty() ? 1.0 : ScanDouble(deepcfr_temperature));
 		config.writeConfigInt("AI_BACKEND", AI_BACKEND_DEEPCFR);
 		Cout() << "[deepcfr] TEST-ONLY random policy (no model) installed\n";
 	}
@@ -714,11 +734,19 @@ int RunLocalGameScriptCli(const Vector<String>& args, class ConfigFile& config, 
 		}
 		DeepCfrDeciderFactory factory;
 		String err;
-		if (!MakeVerifiedDeepCfrDeciderFactory(deepcfr_model, deepcfr_sha256, seatIds, factory, err)) {
+		if (!deepcfr_ensemble_dir.IsEmpty()) {
+			if (!MakeEnsembleTrajectorySamplingFactory(deepcfr_ensemble_dir, deepcfr_iteration_from,
+			                                          deepcfr_iteration_to, seatIds, factory, err)) {
+				Cerr() << "the deepcfr ensemble seat setup failed: " << err;
+				std::_Exit(2);
+			}
+		} else if (!MakeVerifiedDeepCfrDeciderFactory(deepcfr_model, deepcfr_sha256, seatIds, factory, err)) {
 			Cerr() << "DeepCFR seat setup failed: " << err << "\n";
 			return 2;
 		}
 		SetDeepCfrDeciderFactory(factory);
+		if (deepcfr_sampling == "sample")
+			SetDeepCfrDecisionSampling(1, deepcfr_temperature.IsEmpty() ? 1.0 : ScanDouble(deepcfr_temperature));
 		config.writeConfigInt("AI_BACKEND", AI_BACKEND_DEEPCFR);
 		Cout() << "[deepcfr] verified policy installed (sha256 " << ToUpper(deepcfr_sha256) << "), seats: "
 		       << (seatIds.IsEmpty() ? String("all computer seats") : deepcfr_seats) << "\n";
@@ -739,6 +767,8 @@ int RunLocalGameScriptCli(const Vector<String>& args, class ConfigFile& config, 
 			return 2;
 		}
 		SetDeepCfrDeciderFactory(factory);
+		if (deepcfr_sampling == "sample")
+			SetDeepCfrDecisionSampling(1, deepcfr_temperature.IsEmpty() ? 1.0 : ScanDouble(deepcfr_temperature));
 		config.writeConfigInt("AI_BACKEND", AI_BACKEND_DEEPCFR);
 		Cout() << "[deepcfr] verified policy installed from catalog " << deepcfr_catalog
 		       << " (set: " << (deepcfr_set.IsEmpty() ? String("highest iteration") : deepcfr_set)
