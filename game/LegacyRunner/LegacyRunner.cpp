@@ -627,6 +627,7 @@ int RunLocalGameScriptCli(const Vector<String>& args, class ConfigFile& config, 
 	String deepcfr_ensemble_dir;
 	int deepcfr_iteration_from = 1;
 	int deepcfr_iteration_to = 30;
+	bool deepcfr_model_cli = false;
 	String deepcfr_catalog;
 	String deepcfr_set;
 	bool deepcfr_test_random = false;
@@ -652,7 +653,7 @@ int RunLocalGameScriptCli(const Vector<String>& args, class ConfigFile& config, 
 		else if (a == "--headless" || a == "--cli") headless = true;
 		else if (a == "--auto-human") { auto_human_action = true; has_auto_human_arg = true; }
 		else if (a == "--no-wait") { no_wait_between_actions = true; has_no_wait_arg = true; }
-		else if (a == "--deepcfr-model") deepcfr_model = need("--deepcfr-model");
+		else if (a == "--deepcfr-model") { deepcfr_model = need("--deepcfr-model"); deepcfr_model_cli = true; }
 		else if (a == "--deepcfr-sha256") deepcfr_sha256 = need("--deepcfr-sha256");
 		else if (a == "--deepcfr-seats") deepcfr_seats = need("--deepcfr-seats");
 		else if (a == "--deepcfr-sampling") deepcfr_sampling = need("--deepcfr-sampling");
@@ -677,7 +678,7 @@ int RunLocalGameScriptCli(const Vector<String>& args, class ConfigFile& config, 
 		max_ticks = -1; // GUI mode runs until window is closed by user.
 	// DeepCFR seats persisted in the config (New local game page) apply when the CLI
 	// gives no DeepCFR selection. CLI values override the stored ones, key by key.
-	if (!deepcfr_test_random && deepcfr_catalog.IsEmpty() && deepcfr_model.IsEmpty()) {
+	if (!deepcfr_test_random && deepcfr_catalog.IsEmpty() && deepcfr_ensemble_dir.IsEmpty() && deepcfr_model.IsEmpty()) {
 		DeepCfrConfig stored = ReadDeepCfrConfig(config);
 		Vector<int> stored_seats;
 		for (int seat : stored.seats)
@@ -707,7 +708,7 @@ int RunLocalGameScriptCli(const Vector<String>& args, class ConfigFile& config, 
 		Cerr() << "the deepcfr sampling mode must be argmax or sample";
 		return 2;
 	}
-	if (!deepcfr_ensemble_dir.IsEmpty() && !deepcfr_model.IsEmpty()) {
+	if (!deepcfr_ensemble_dir.IsEmpty() && deepcfr_model_cli && !deepcfr_model.IsEmpty()) {
 		Cerr() << "the deepcfr ensemble and model flags are mutually exclusive";
 		return 2;
 	}
@@ -724,9 +725,10 @@ int RunLocalGameScriptCli(const Vector<String>& args, class ConfigFile& config, 
 		config.writeConfigInt("AI_BACKEND", AI_BACKEND_DEEPCFR);
 		Cout() << "[deepcfr] TEST-ONLY random policy (no model) installed\n";
 	}
-	else if (!deepcfr_model.IsEmpty()) {
+	else if (!deepcfr_model.IsEmpty() || !deepcfr_ensemble_dir.IsEmpty()) {
 		// Fail closed: the seats only get a DeepCFR decider when the verified
-		// copy loads; otherwise the run stops before any hand is dealt.
+		// copy loads (or the ensemble directory provides the per-iteration
+		// advantage nets); otherwise the run stops before any hand is dealt.
 		Vector<int> seatIds;
 		for (const String& part : Split(deepcfr_seats, ',')) {
 			String t = TrimBoth(part);
